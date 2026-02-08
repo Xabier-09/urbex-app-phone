@@ -1,4 +1,4 @@
-﻿package com.example.urbex
+﻿package com.urbex.app
 
 import android.content.Intent
 import android.net.Uri
@@ -11,7 +11,7 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterActivity() {
-  private val channel = "com.example.urbex/updater"
+  private val channel = "com.urbex.app/updater"
 
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)

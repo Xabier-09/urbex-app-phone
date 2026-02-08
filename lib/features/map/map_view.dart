@@ -19,7 +19,7 @@ class MapView extends StatelessWidget {
           TileLayer(
             urlTemplate: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
             subdomains: ['a', 'b', 'c'],
-            userAgentPackageName: 'com.example.urbex',
+            userAgentPackageName: 'com.urbex.app',
           ),
         ],
       ),

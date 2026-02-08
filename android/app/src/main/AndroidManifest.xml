@@ -1,5 +1,5 @@
 ﻿<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.urbex">
+    package="com.urbex.app">
 
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 

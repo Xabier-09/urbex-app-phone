@@ -33,7 +33,7 @@ if (-not $ApkPath) {
     throw "APK not found at $defaultPath"
   }
 
-  $renamed = "build\app\outputs\flutter-apk\urbex-release.apk"
+  $renamed = "build\app\outputs\flutter-apk\urbex-app.apk"
   Copy-Item $defaultPath $renamed -Force
   $ApkPath = $renamed
 }
@@ -54,7 +54,7 @@ try {
   $release = $existing
 }
 
-$uploadUrl = $release.upload_url -replace "\{\?name,label\}", "?name=urbex-release.apk"
+$uploadUrl = $release.upload_url -replace "\{\?name,label\}", "?name=urbex-app.apk"
 
 Invoke-RestMethod -Method Post -Uri $uploadUrl -Headers (@{
   Authorization = "token $Token"

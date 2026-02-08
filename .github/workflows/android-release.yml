@@ -27,11 +27,11 @@ jobs:
         run: flutter build apk --release --dart-define=GITHUB_TOKEN=${{ secrets.UPDATER_TOKEN }}
 
       - name: Rename APK for updater
-        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/urbex-release.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/urbex-app.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: build/app/outputs/flutter-apk/urbex-release.apk
+          files: build/app/outputs/flutter-apk/urbex-app.apk
           name: ${{ github.ref_name }}
           tag_name: ${{ github.ref_name }}
