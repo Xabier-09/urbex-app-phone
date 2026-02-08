@@ -23,8 +23,17 @@ jobs:
       - name: Pub get
         run: flutter pub get
 
+      - name: Decode keystore (if provided)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
+
       - name: Build APK (release)
-        run: flutter build apk --release --dart-define=GITHUB_TOKEN=${{ secrets.UPDATER_TOKEN }}
+        env:
+          KEYSTORE_PATH: android/app/upload-keystore.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: flutter build apk --release --dart-define=UPDATE_BASE_URL=https://urbexapp.vercel.app/api
 
       - name: Rename APK for updater
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/urbex-app.apk

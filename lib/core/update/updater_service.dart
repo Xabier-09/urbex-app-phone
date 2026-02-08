@@ -35,6 +35,24 @@ class UpdaterService {
     }
   }
 
+  Future<UpdateInfo?> checkForUpdate() async {
+    final currentVersion = await _getCurrentVersion();
+
+    if (_updateBaseUrl.isNotEmpty) {
+      final latest = await _fetchLatestFromWebsite();
+      if (!_isNewer(latest.version, currentVersion)) return null;
+      return UpdateInfo(currentVersion: currentVersion, latestVersion: latest.version);
+    }
+
+    if (_githubToken.isEmpty) {
+      throw Exception('Missing GitHub token');
+    }
+
+    final latest = await _fetchLatestRelease();
+    if (!_isNewer(latest.tagName, currentVersion)) return null;
+    return UpdateInfo(currentVersion: currentVersion, latestVersion: latest.tagName);
+  }
+
   Future<void> checkAndUpdate() async {
     final currentVersion = await _getCurrentVersion();
 
@@ -216,4 +234,11 @@ class _WebsiteInfo {
   final String apkUrl;
 
   _WebsiteInfo({required this.version, required this.apkUrl});
+}
+
+class UpdateInfo {
+  final String currentVersion;
+  final String latestVersion;
+
+  UpdateInfo({required this.currentVersion, required this.latestVersion});
 }

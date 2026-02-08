@@ -34,6 +34,7 @@ class RootShell extends StatefulWidget {
 class _RootShellState extends State<RootShell> {
   int _index = 0;
   final UpdaterService _updater = UpdaterService();
+  bool _updateDialogShown = false;
 
   final List<Widget> _pages = const <Widget>[
     PlaceholderPage(label: 'Home'),
@@ -46,7 +47,56 @@ class _RootShellState extends State<RootShell> {
   @override
   void initState() {
     super.initState();
-    _updater.checkForUpdatesSilently();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkForUpdateInteractive();
+    });
+  }
+
+  Future<void> _checkForUpdateInteractive() async {
+    if (_updateDialogShown) return;
+    UpdateInfo? info;
+    try {
+      info = await _updater.checkForUpdate();
+    } catch (_) {
+      return;
+    }
+    if (!mounted || info == null) return;
+
+    _updateDialogShown = true;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Actualizacion disponible'),
+          content: Text(
+            'Version instalada: ${info!.currentVersion}\n'
+            'Nueva version: ${info.latestVersion}\n\n'
+            'Quieres actualizar ahora?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Mas tarde'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                Navigator.of(context).pop();
+                try {
+                  await _updater.checkAndUpdate();
+                } catch (_) {
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('No se pudo actualizar')),
+                  );
+                }
+              },
+              child: const Text('Actualizar'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override

@@ -1,6 +1,6 @@
 name: urbex_app_android
-description: Urbex Android app (Flutter, private distribution)
-version: 0.1.0+1
+description: Urbex Android app
+version: 0.1.4+4
 publish_to: 'none'
 
 environment:
