@@ -15,7 +15,7 @@ class MapView extends StatelessWidget {
           initialCenter: _defaultCenter,
           initialZoom: 13,
         ),
-        children: const [
+        children: [
           TileLayer(
             urlTemplate: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
             subdomains: ['a', 'b', 'c'],
