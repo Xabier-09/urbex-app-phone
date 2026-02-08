@@ -1,0 +1,86 @@
+﻿import 'package:flutter/material.dart';
+import 'package:urbex_app_android/core/update/updater_service.dart';
+import 'package:urbex_app_android/features/map/map_view.dart';
+
+void main() {
+  runApp(const UrbexApp());
+}
+
+class UrbexApp extends StatelessWidget {
+  const UrbexApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Urbex',
+      theme: ThemeData(
+        brightness: Brightness.light,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blueGrey.shade700),
+        scaffoldBackgroundColor: Colors.grey.shade100,
+        useMaterial3: true,
+      ),
+      home: const RootShell(),
+    );
+  }
+}
+
+class RootShell extends StatefulWidget {
+  const RootShell({super.key});
+
+  @override
+  State<RootShell> createState() => _RootShellState();
+}
+
+class _RootShellState extends State<RootShell> {
+  int _index = 0;
+  final UpdaterService _updater = UpdaterService();
+
+  final List<Widget> _pages = const <Widget>[
+    PlaceholderPage(label: 'Home'),
+    MapView(),
+    PlaceholderPage(label: 'Social'),
+    PlaceholderPage(label: 'Perfil'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _updater.checkForUpdatesSilently();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(index: _index, children: _pages),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _index,
+        onTap: (i) => setState(() => _index = i),
+        type: BottomNavigationBarType.fixed,
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.map_outlined), label: 'Mapa'),
+          BottomNavigationBarItem(icon: Icon(Icons.groups_outlined), label: 'Social'),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Perfil'),
+        ],
+      ),
+    );
+  }
+}
+
+class PlaceholderPage extends StatelessWidget {
+  final String label;
+  const PlaceholderPage({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Text(
+        label,
+        style: Theme.of(context)
+            .textTheme
+            .headlineMedium
+            ?.copyWith(color: Colors.blueGrey.shade800),
+      ),
+    );
+  }
+}
