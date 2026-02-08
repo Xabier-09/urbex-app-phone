@@ -1,6 +1,6 @@
 name: urbex_app_android
 description: Urbex Android app
-version: 0.1.4+4
+version: 0.1.9+9
 publish_to: 'none'
 
 environment:
