@@ -40,6 +40,7 @@ class _RootShellState extends State<RootShell> {
     MapView(),
     PlaceholderPage(label: 'Social'),
     PlaceholderPage(label: 'Perfil'),
+    PlaceholderPage(label: 'Mapa (nuevo)'),
   ];
 
   @override
@@ -61,6 +62,7 @@ class _RootShellState extends State<RootShell> {
           BottomNavigationBarItem(icon: Icon(Icons.map_outlined), label: 'Mapa'),
           BottomNavigationBarItem(icon: Icon(Icons.groups_outlined), label: 'Social'),
           BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Perfil'),
+          BottomNavigationBarItem(icon: Icon(Icons.map), label: 'Mapa'),
         ],
       ),
     );
