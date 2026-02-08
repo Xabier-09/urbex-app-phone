@@ -40,7 +40,7 @@ class _RootShellState extends State<RootShell> {
     MapView(),
     PlaceholderPage(label: 'Social'),
     PlaceholderPage(label: 'Perfil'),
-    PlaceholderPage(label: 'Mapa (nuevo)'),
+    PlaceholderPage(label: 'Tienda'),
   ];
 
   @override
@@ -57,12 +57,14 @@ class _RootShellState extends State<RootShell> {
         currentIndex: _index,
         onTap: (i) => setState(() => _index = i),
         type: BottomNavigationBarType.fixed,
+        showSelectedLabels: false,
+        showUnselectedLabels: false,
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.map_outlined), label: 'Mapa'),
-          BottomNavigationBarItem(icon: Icon(Icons.groups_outlined), label: 'Social'),
-          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Perfil'),
-          BottomNavigationBarItem(icon: Icon(Icons.map), label: 'Mapa'),
+          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: ''),
+          BottomNavigationBarItem(icon: Icon(Icons.map_outlined), label: ''),
+          BottomNavigationBarItem(icon: Icon(Icons.groups_outlined), label: ''),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: ''),
+          BottomNavigationBarItem(icon: Icon(Icons.store_outlined), label: ''),
         ],
       ),
     );
