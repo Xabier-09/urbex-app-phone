@@ -1,0 +1,34 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Release Android APK",
+      "type": "shell",
+      "command": "${workspaceFolder}\\scripts\\release.ps1",
+      "args": [],
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Release Android APK (minor)",
+      "type": "shell",
+      "command": "${workspaceFolder}\\scripts\\release.ps1",
+      "args": [
+        "-Bump",
+        "minor"
+      ],
+      "problemMatcher": [],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    }
+  ]
+}

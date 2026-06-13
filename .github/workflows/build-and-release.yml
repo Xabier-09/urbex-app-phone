@@ -6,6 +6,9 @@ on:
       - 'v*'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,9 +22,33 @@ jobs:
         with:
           flutter-version: '3.x'
           channel: 'stable'
+          cache: true
 
       - name: Get dependencies
         run: flutter pub get
+
+      - name: Read app version
+        id: version
+        shell: bash
+        run: |
+          VERSION_LINE="$(grep '^version:' pubspec.yaml | awk '{print $2}')"
+          VERSION_NAME="${VERSION_LINE%%+*}"
+          VERSION_CODE="${VERSION_LINE##*+}"
+          TAG_NAME="v${VERSION_NAME}"
+
+          if [[ -z "$VERSION_NAME" || -z "$VERSION_CODE" || "$VERSION_LINE" == "$VERSION_NAME" ]]; then
+            echo "pubspec.yaml must use version: X.Y.Z+N" >&2
+            exit 1
+          fi
+
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" != "$TAG_NAME" ]]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match pubspec.yaml version ${TAG_NAME}" >&2
+            exit 1
+          fi
+
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
 
       - name: Build APK
         run: flutter build apk --release
@@ -29,14 +56,30 @@ jobs:
       - name: Build AAB
         run: flutter build appbundle --release
 
+      - name: Rename release files
+        shell: bash
+        run: |
+          mkdir -p release
+          cp build/app/outputs/flutter-apk/app-release.apk "release/urbex-app-${{ steps.version.outputs.tag_name }}.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "release/urbex-app-${{ steps.version.outputs.tag_name }}.aab"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: urbex-app-${{ steps.version.outputs.tag_name }}
+          path: release/*
+
       - name: Upload APK to Release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
+          name: ${{ steps.version.outputs.tag_name }}
+          tag_name: ${{ steps.version.outputs.tag_name }}
           files: |
-            build/app/outputs/flutter-apk/app-release.apk
-            build/app/outputs/bundle/release/app-release.aab
+            release/urbex-app-${{ steps.version.outputs.tag_name }}.apk
+            release/urbex-app-${{ steps.version.outputs.tag_name }}.aab
           draft: false
           prerelease: false
+          generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,94 @@
+param(
+    [ValidateSet("patch", "minor", "major")]
+    [string]$Bump = "patch",
+
+    [switch]$SkipBuild,
+    [switch]$SkipPush,
+    [switch]$RequireClean
+)
+
+$ErrorActionPreference = "Stop"
+
+function Fail($Message) {
+    Write-Error $Message
+    exit 1
+}
+
+$repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
+Set-Location $repoRoot
+
+if (-not $SkipBuild -and -not (Get-Command flutter -ErrorAction SilentlyContinue)) {
+    Fail "No encuentro 'flutter' en PATH. Abre VS Code desde una terminal con Flutter configurado."
+}
+
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    Fail "No encuentro 'git' en PATH."
+}
+
+$pubspecPath = Join-Path $repoRoot "pubspec.yaml"
+$pubspec = Get-Content -Path $pubspecPath -Raw
+
+if ($pubspec -notmatch "(?m)^version:\s*(\d+)\.(\d+)\.(\d+)\+(\d+)\s*$") {
+    Fail "No he podido leer la version en pubspec.yaml. Usa el formato: version: X.Y.Z+N"
+}
+
+$major = [int]$Matches[1]
+$minor = [int]$Matches[2]
+$patch = [int]$Matches[3]
+$build = [int]$Matches[4]
+$oldVersion = "$major.$minor.$patch+$build"
+
+switch ($Bump) {
+    "major" {
+        $major += 1
+        $minor = 0
+        $patch = 0
+    }
+    "minor" {
+        $minor += 1
+        $patch = 0
+    }
+    default {
+        $patch += 1
+    }
+}
+
+$build += 1
+$versionName = "$major.$minor.$patch"
+$newVersion = "$versionName+$build"
+$tagName = "v$versionName"
+
+if ($RequireClean) {
+    $dirty = git status --porcelain
+    if ($dirty) {
+        Fail "Hay cambios sin commit. Haz commit de tus cambios primero o ejecuta sin -RequireClean para incluirlos en el commit de release."
+    }
+}
+
+$existingTag = git rev-parse -q --verify "refs/tags/$tagName" 2>$null
+if ($existingTag) {
+    Fail "El tag $tagName ya existe. Usa otro bump o borra el tag si fue un error."
+}
+
+$updatedPubspec = $pubspec -replace "(?m)^version:\s*\d+\.\d+\.\d+\+\d+\s*$", "version: $newVersion"
+Set-Content -Path $pubspecPath -Value $updatedPubspec -NoNewline
+
+Write-Host "Version: $oldVersion -> $newVersion"
+
+if (-not $SkipBuild) {
+    flutter pub get
+    flutter build apk --release
+}
+
+git add -A
+git commit -m "chore: release $tagName"
+git tag -a $tagName -m "Release $tagName"
+
+if (-not $SkipPush) {
+    git push origin HEAD
+    git push origin $tagName
+    Write-Host "Release enviada. GitHub Actions publicara el APK en: https://github.com/Xabier-09/urbex-app-phone/actions"
+}
+else {
+    Write-Host "Release preparada localmente. Ejecuta: git push origin HEAD; git push origin $tagName"
+}
