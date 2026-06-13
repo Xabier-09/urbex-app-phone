@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+// Configuring Obtainium for Urbex App
+
 class AppColors {
-  // Backgroundss
+  // Backgrounds
   static const Color backgroundDark = Color(0xFF070A10);
   static const Color backgroundDarker = Color(0xFF0A0A1A);
   static const Color backgroundDeep = Color(0xFF0D1B2A);
