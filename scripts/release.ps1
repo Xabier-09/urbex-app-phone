@@ -2,6 +2,7 @@ param(
     [ValidateSet("patch", "minor", "major")]
     [string]$Bump = "patch",
 
+    [int]$MinBuildNumber = 0,
     [switch]$SkipBuild,
     [switch]$SkipPush,
     [switch]$RequireClean
@@ -54,6 +55,9 @@ switch ($Bump) {
 }
 
 $build += 1
+if ($MinBuildNumber -gt 0 -and $build -lt $MinBuildNumber) {
+    $build = $MinBuildNumber
+}
 $versionName = "$major.$minor.$patch"
 $newVersion = "$versionName+$build"
 $tagName = "v$versionName"

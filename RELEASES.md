@@ -65,6 +65,14 @@ Si esta terminal no encuentra Flutter, puedes saltarte la compilacion local y de
 .\scripts\release.ps1 -SkipBuild
 ```
 
+## Forzar un versionCode minimo
+
+Android no permite instalar una APK encima de otra si el nuevo `versionCode` es menor o igual que el instalado. Si Obtainium muestra un error como `versionCode 9 -> 4`, crea la siguiente release con un build mayor:
+
+```powershell
+.\scripts\release.ps1 -SkipBuild -MinBuildNumber 10
+```
+
 ## Solo si quieres exigir arbol limpio
 
 ```powershell
