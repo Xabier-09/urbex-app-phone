@@ -1,4 +1,4 @@
-package com.example.urbex_app_android
+package com.urbex.app
 
 import io.flutter.embedding.android.FlutterActivity
 

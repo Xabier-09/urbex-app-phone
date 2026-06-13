@@ -10,7 +10,7 @@ Obtainium es una aplicación de Android que permite instalar y actualizar otras 
 
 ### 1. obtainium.json
 Se ha creado un archivo `obtainium.json` en la raíz del proyecto con:
-- ID de aplicación: `com.example.urbex_app_android`
+- ID de aplicación: `com.urbex.app`
 - Nombre: Urbex App
 - URL de fuente: https://github.com/Xabier-09/urbex-app-phone
 - Configuración automática para seguir releases
@@ -72,12 +72,8 @@ Obtainium buscará automáticamente los APKs en los releases y te notificará cu
 ## Próximos pasos recomendados
 
 1. Configura una clave de firma en `android/keystore.properties` para builds de producción
-2. Actualiza el paquete de la app en `android/app/build.gradle.kts`:
-   ```
-   applicationId = "com.tudominio.urbexapp"
-   ```
-3. Personaliza el ícono y color en `obtainium.json`
-4. Prueba en GitHub Actions creando tu primer release
+2. Personaliza el ícono y color en `obtainium.json`
+3. Prueba en GitHub Actions creando tu primer release
 
 ## Recursos
 
