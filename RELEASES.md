@@ -73,6 +73,25 @@ Android no permite instalar una APK encima de otra si el nuevo `versionCode` es 
 .\scripts\release.ps1 -SkipBuild -MinBuildNumber 10
 ```
 
+## Firma de APKs en GitHub Actions
+
+Las releases por tag requieren una keystore fija en GitHub Secrets. Si cada APK se firma con una clave distinta, Android mostrara errores como `conflict` al intentar actualizar la app instalada.
+
+Configura estos secretos en GitHub:
+
+- `ANDROID_KEYSTORE_BASE64`: contenido base64 del archivo `.jks`.
+- `KEYSTORE_PASSWORD`: password de la keystore.
+- `KEY_ALIAS`: alias de la clave.
+- `KEY_PASSWORD`: password de la clave.
+
+Para generar el valor base64 en PowerShell:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\ruta\a\release.jks"))
+```
+
+Si no tienes la keystore con la que se firmo la app ya instalada, Android no permite actualizarla. En ese caso toca desinstalar la app antigua una vez e instalar la nueva. Despues de eso, las siguientes actualizaciones funcionaran mientras uses siempre la misma keystore.
+
 ## Solo si quieres exigir arbol limpio
 
 ```powershell
