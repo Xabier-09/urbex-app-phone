@@ -90,6 +90,19 @@ Para generar el valor base64 en PowerShell:
 [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\ruta\a\release.jks"))
 ```
 
+Tambien puedes configurar los secretos con el script del repo, si tienes GitHub CLI instalado y autenticado:
+
+```powershell
+gh auth login
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\configure-signing-secrets.ps1 -KeystorePath "C:\ruta\a\release.jks" -KeyAlias "tu_alias"
+```
+
+Si quieres que esa misma keystore se use tambien en builds locales:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\configure-signing-secrets.ps1 -KeystorePath "C:\ruta\a\release.jks" -KeyAlias "tu_alias" -WriteLocalKeyProperties
+```
+
 Si no tienes la keystore con la que se firmo la app ya instalada, Android no permite actualizarla. En ese caso toca desinstalar la app antigua una vez e instalar la nueva. Despues de eso, las siguientes actualizaciones funcionaran mientras uses siempre la misma keystore.
 
 ## Solo si quieres exigir arbol limpio
