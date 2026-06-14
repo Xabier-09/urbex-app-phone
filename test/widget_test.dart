@@ -11,10 +11,10 @@ import 'package:urbex_app_android/main.dart';
 
 void main() {
   testWidgets('Urbex app loads smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
     await tester.pumpWidget(const UrbexApp());
+    await tester.pump();
 
-    // Verify that our welcome text is present.
-    expect(find.text('Explora lo inexplorado.'), findsOneWidget);
+    expect(find.text('Urbex App'), findsOneWidget);
+    expect(find.textContaining('Supabase'), findsOneWidget);
   });
 }

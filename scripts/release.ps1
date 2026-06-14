@@ -3,6 +3,8 @@ param(
     [string]$Bump = "patch",
 
     [int]$MinBuildNumber = 0,
+    [string]$SupabaseUrl = $env:SUPABASE_URL,
+    [string]$SupabaseAnonKey = $env:SUPABASE_ANON_KEY,
     [switch]$SkipBuild,
     [switch]$SkipPush,
     [switch]$RequireClean
@@ -18,12 +20,63 @@ function Fail($Message) {
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $repoRoot
 
-if (-not $SkipBuild -and -not (Get-Command flutter -ErrorAction SilentlyContinue)) {
-    Fail "No encuentro 'flutter' en PATH. Abre VS Code desde una terminal con Flutter configurado."
+function Read-DotEnvValue($Name) {
+    $envPath = Join-Path $repoRoot ".env"
+    if (-not (Test-Path $envPath)) {
+        return $null
+    }
+
+    $line = Get-Content -Path $envPath | Where-Object { $_ -match "^\s*$Name\s*=" } | Select-Object -First 1
+    if (-not $line) {
+        return $null
+    }
+
+    return ($line -replace "^\s*$Name\s*=\s*", "").Trim().Trim('"').Trim("'")
+}
+
+function Resolve-FlutterCommand {
+    $pathFlutter = Get-Command flutter -ErrorAction SilentlyContinue
+    if ($pathFlutter) {
+        return $pathFlutter.Source
+    }
+
+    $localPropertiesPath = Join-Path $repoRoot "android\local.properties"
+    if (Test-Path $localPropertiesPath) {
+        $flutterSdkLine = Get-Content -Path $localPropertiesPath | Where-Object { $_ -match "^\s*flutter\.sdk\s*=" } | Select-Object -First 1
+        if ($flutterSdkLine) {
+            $flutterSdk = ($flutterSdkLine -replace "^\s*flutter\.sdk\s*=\s*", "").Trim()
+            $flutterBat = Join-Path $flutterSdk "bin\flutter.bat"
+            if (Test-Path $flutterBat) {
+                return $flutterBat
+            }
+        }
+    }
+
+    return $null
 }
 
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     Fail "No encuentro 'git' en PATH."
+}
+
+$flutterCommand = $null
+if (-not $SkipBuild) {
+    $flutterCommand = Resolve-FlutterCommand
+    if (-not $flutterCommand) {
+        Fail "No encuentro 'flutter' en PATH ni en android\local.properties."
+    }
+}
+
+if ([string]::IsNullOrWhiteSpace($SupabaseUrl)) {
+    $SupabaseUrl = Read-DotEnvValue "SUPABASE_URL"
+}
+
+if ([string]::IsNullOrWhiteSpace($SupabaseAnonKey)) {
+    $SupabaseAnonKey = Read-DotEnvValue "SUPABASE_ANON_KEY"
+}
+
+if (-not $SkipBuild -and ([string]::IsNullOrWhiteSpace($SupabaseUrl) -or [string]::IsNullOrWhiteSpace($SupabaseAnonKey))) {
+    Fail "Faltan SUPABASE_URL y SUPABASE_ANON_KEY. Define variables de entorno, crea .env o pasalas con -SupabaseUrl y -SupabaseAnonKey."
 }
 
 $pubspecPath = Join-Path $repoRoot "pubspec.yaml"
@@ -80,8 +133,8 @@ Set-Content -Path $pubspecPath -Value $updatedPubspec -NoNewline
 Write-Host "Version: $oldVersion -> $newVersion"
 
 if (-not $SkipBuild) {
-    flutter pub get
-    flutter build apk --release
+    & $flutterCommand pub get
+    & $flutterCommand build apk --release --dart-define="SUPABASE_URL=$SupabaseUrl" --dart-define="SUPABASE_ANON_KEY=$SupabaseAnonKey"
 }
 
 git add -A

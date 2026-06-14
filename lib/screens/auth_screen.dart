@@ -48,6 +48,13 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: AppColors.accentBlue1),
+    );
+  }
+
   Future<void> _authenticate() async {
     if (!_validateInputs()) return;
 
@@ -82,12 +89,20 @@ class _AuthScreenState extends State<AuthScreen> {
           }
         }
       } else {
-        await Supabase.instance.client.auth
+        final response = await Supabase.instance.client.auth
             .signUp(
               email: _emailController.text.trim(),
               password: _passwordController.text,
             )
             .timeout(const Duration(seconds: 30));
+
+        if (response.session == null) {
+          _showMessage(
+            'Cuenta creada. Revisa tu email para confirmar el registro.',
+          );
+          return;
+        }
+
         goToOnboarding = true;
       }
 

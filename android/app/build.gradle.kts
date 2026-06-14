@@ -60,11 +60,12 @@ android {
     buildTypes {
         release {
             val hasReleaseKey = keystoreProperties["storeFile"] != null
-            signingConfig = if (hasReleaseKey) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            if (!hasReleaseKey) {
+                throw GradleException(
+                    "Missing Android release signing config. Set android/key.properties or KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD."
+                )
             }
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
