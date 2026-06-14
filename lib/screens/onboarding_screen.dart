@@ -53,9 +53,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _selectOption(String option) {
     if (_currentStep == 0) _explorerType = option;
     if (_currentStep == 1) {
-      if (!_favoritePlaces.contains(option)) {
-        _favoritePlaces.add(option);
-      }
+      setState(() {
+        if (_favoritePlaces.contains(option)) {
+          _favoritePlaces.remove(option);
+        } else {
+          _favoritePlaces.add(option);
+        }
+      });
+      return;
     }
     if (_currentStep == 2) _frequency = option;
     if (_currentStep == 3) _groupPreference = option;
@@ -70,6 +75,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     } else {
       _saveProfile();
     }
+  }
+
+  void _advanceFromFavorites() {
+    if (_favoritePlaces.isEmpty) return;
+    setState(() => _currentStep++);
+    _pageController.nextPage(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
   }
 
   Future<void> _saveProfile() async {
@@ -203,6 +217,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             padding: const EdgeInsets.only(bottom: 16),
                             child: _OnboardingOption(
                               text: _questions[index]['options'][optIndex],
+                              isSelected: index == 1
+                                  ? _favoritePlaces.contains(
+                                      _questions[index]['options'][optIndex],
+                                    )
+                                  : false,
                               onTap: _isLoading
                                   ? () {}
                                   : () => _selectOption(
@@ -211,6 +230,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             ),
                           ),
                         ),
+                        if (index == 1 && _favoritePlaces.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: GestureDetector(
+                              onTap: _isLoading ? null : _advanceFromFavorites,
+                              child: Container(
+                                height: 56,
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: AppColors.accentBlue1,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                alignment: Alignment.center,
+                                child: const Text(
+                                  'CONTINUAR',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         if (_isLoading)
                           const Center(
                             child: Padding(
@@ -234,8 +277,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 class _OnboardingOption extends StatelessWidget {
   final String text;
   final VoidCallback onTap;
+  final bool isSelected;
 
-  const _OnboardingOption({required this.text, required this.onTap});
+  const _OnboardingOption({
+    required this.text,
+    required this.onTap,
+    this.isSelected = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -248,14 +296,27 @@ class _OnboardingOption extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.cardFill,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardStroke),
-        ),
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
+          border: Border.all(
+            color: isSelected ? AppColors.accentBlue1 : AppColors.cardStroke,
           ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            if (isSelected)
+              const Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.accentBlue1,
+              ),
+          ],
         ),
       ),
     );

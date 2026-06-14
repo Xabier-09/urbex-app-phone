@@ -118,11 +118,19 @@ class WelcomeScreen extends StatelessWidget {
                 const SizedBox(height: 24),
 
                 // Login Link
-                Text(
-                  'Ya tengo una cuenta  →',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white.withValues(alpha: 0.4),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => const AuthScreen()),
+                    );
+                  },
+                  child: Text(
+                    'Ya tengo una cuenta  →',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.white.withValues(alpha: 0.4),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 40),

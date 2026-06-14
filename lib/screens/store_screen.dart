@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
-class StoreScreen extends StatelessWidget {
+class StoreScreen extends StatefulWidget {
   const StoreScreen({super.key});
+
+  @override
+  State<StoreScreen> createState() => _StoreScreenState();
+}
+
+class _StoreScreenState extends State<StoreScreen> {
+  String _selectedFilter = 'Todo';
 
   @override
   Widget build(BuildContext context) {
@@ -69,15 +76,15 @@ class StoreScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
-                  _FilterChip(label: 'Todo', isSelected: true),
+                  _FilterChip(label: 'Todo', isSelected: _selectedFilter == 'Todo', onTap: () => setState(() => _selectedFilter = 'Todo')),
                   const SizedBox(width: 8),
-                  _FilterChip(label: 'Ropa Táctica', isSelected: false),
+                  _FilterChip(label: 'Ropa Táctica', isSelected: _selectedFilter == 'Ropa Táctica', onTap: () => setState(() => _selectedFilter = 'Ropa Táctica')),
                   const SizedBox(width: 8),
-                  _FilterChip(label: 'Linternas', isSelected: false),
+                  _FilterChip(label: 'Linternas', isSelected: _selectedFilter == 'Linternas', onTap: () => setState(() => _selectedFilter = 'Linternas')),
                   const SizedBox(width: 8),
-                  _FilterChip(label: 'Mascarillas', isSelected: false),
+                  _FilterChip(label: 'Mascarillas', isSelected: _selectedFilter == 'Mascarillas', onTap: () => setState(() => _selectedFilter = 'Mascarillas')),
                   const SizedBox(width: 8),
-                  _FilterChip(label: 'Mochilas', isSelected: false),
+                  _FilterChip(label: 'Mochilas', isSelected: _selectedFilter == 'Mochilas', onTap: () => setState(() => _selectedFilter = 'Mochilas')),
                 ],
               ),
             ),
@@ -160,26 +167,30 @@ class StoreScreen extends StatelessWidget {
 class _FilterChip extends StatelessWidget {
   final String label;
   final bool isSelected;
+  final VoidCallback? onTap;
 
-  const _FilterChip({required this.label, required this.isSelected});
+  const _FilterChip({required this.label, required this.isSelected, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: isSelected ? AppColors.accentBlue1 : AppColors.cardFill,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isSelected ? Colors.transparent : AppColors.cardStroke,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.accentBlue1 : AppColors.cardFill,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? Colors.transparent : AppColors.cardStroke,
+          ),
         ),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: isSelected ? Colors.white : AppColors.textMuted,
-          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-          fontSize: 13,
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? Colors.white : AppColors.textMuted,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+            fontSize: 13,
+          ),
         ),
       ),
     );

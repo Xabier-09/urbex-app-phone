@@ -1,8 +1,85 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_colors.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  String _displayName = '';
+  String _explorerType = '';
+  List<String> _favoritePreferences = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+      final userId = user?.id;
+      final email = user?.email;
+
+      // Set display name from email
+      if (email != null && email.contains('@')) {
+        final namePart = email.split('@').first;
+        _displayName = namePart[0].toUpperCase() + namePart.substring(1);
+      }
+
+      if (userId != null) {
+        final profile = await Supabase.instance.client
+            .from('user_profiles')
+            .select()
+            .eq('id', userId)
+            .maybeSingle();
+
+        if (profile != null) {
+          _explorerType = profile['explorer_type'] as String? ?? '';
+
+          final List<String> prefs = [];
+
+          // Add favorite_places list items
+          final favoritePlaces = profile['favorite_places'];
+          if (favoritePlaces is List) {
+            for (final place in favoritePlaces) {
+              if (place is String && place.isNotEmpty) {
+                prefs.add(place);
+              }
+            }
+          }
+
+          // Add other profile fields if non-empty
+          final frequency = profile['frequency'] as String? ?? '';
+          if (frequency.isNotEmpty) prefs.add(frequency);
+
+          final groupPreference = profile['group_preference'] as String? ?? '';
+          if (groupPreference.isNotEmpty) prefs.add(groupPreference);
+
+          final motivation = profile['motivation'] as String? ?? '';
+          if (motivation.isNotEmpty) prefs.add(motivation);
+
+          _favoritePreferences = prefs;
+        }
+      }
+    } catch (e) {
+      // On error, keep defaults
+      debugPrint('Error loading profile: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +162,7 @@ class ProfileScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Xabier C.',
+                                _displayName.isNotEmpty ? _displayName : 'Explorador',
                                 style: Theme.of(context).textTheme.displayLarge
                                     ?.copyWith(fontSize: 28),
                               ),
@@ -99,7 +176,7 @@ class ProfileScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'LEYENDA',
+                                    _explorerType.isNotEmpty ? _explorerType.toUpperCase() : 'EXPLORADOR',
                                     style: TextStyle(
                                       color: AppColors.accentOrange1,
                                       fontWeight: FontWeight.w800,
@@ -154,17 +231,31 @@ class ProfileScreen extends StatelessWidget {
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _ProfileChip(label: 'Lugares Abandonados'),
-                      _ProfileChip(label: 'Fábricas'),
-                      _ProfileChip(label: 'Hospitales'),
-                      _ProfileChip(label: 'Ir en Grupo'),
-                      _ProfileChip(label: 'Fotografía'),
-                    ],
-                  ),
+                  _isLoading
+                      ? const Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: CircularProgressIndicator(
+                              color: AppColors.accentBlue1,
+                              strokeWidth: 2,
+                            ),
+                          ),
+                        )
+                      : Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: _favoritePreferences.isNotEmpty
+                              ? _favoritePreferences
+                                  .map((label) => _ProfileChip(label: label))
+                                  .toList()
+                              : [
+                                  _ProfileChip(label: 'Lugares Abandonados'),
+                                  _ProfileChip(label: 'Fábricas'),
+                                  _ProfileChip(label: 'Hospitales'),
+                                  _ProfileChip(label: 'Ir en Grupo'),
+                                  _ProfileChip(label: 'Fotografía'),
+                                ],
+                        ),
 
                   const SizedBox(height: 32),
 
