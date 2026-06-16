@@ -100,12 +100,44 @@ class HomeScreen extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.only(top: 10, bottom: 100),
               sliver: SliverList(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  return const Padding(
+                delegate: SliverChildListDelegate([
+                  const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    child: _PostCard(),
-                  );
-                }, childCount: 3),
+                    child: _PostCard(
+                      authorName: 'Paula González',
+                      authorInitials: 'PG',
+                      timeLocation: 'Hace 2 horas • Madrid',
+                      caption: 'Por fin logramos entrar a la sala de calderas de la antigua fábrica. La luz antrando por los ventanales rotos era increíble. 🏭✨',
+                      imageUrl: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?q=80&w=800',
+                      likes: '124',
+                      comments: '12',
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    child: _PostCard(
+                      authorName: 'Sara Mendez',
+                      authorInitials: 'SM',
+                      timeLocation: 'Hace 5 horas • Barcelona',
+                      caption: 'Ayer visitamos el antiguo sanatorio. El ambiente estaba muy tenso pero las fotos valieron la pena. 📸🏚️',
+                      imageUrl: 'https://images.unsplash.com/photo-1579781354199-121af2d88fae?q=80&w=800',
+                      likes: '89',
+                      comments: '5',
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    child: _PostCard(
+                      authorName: 'Javi Ruiz',
+                      authorInitials: 'JR',
+                      timeLocation: 'Ayer • Valencia',
+                      caption: 'Dejo unas fotos del tren abandonado que encontramos en mitad de la nada. Naturaleza recuperando su espacio 🌿🚂',
+                      imageUrl: 'https://images.unsplash.com/photo-1533282960533-51328aa26818?q=80&w=800',
+                      likes: '210',
+                      comments: '24',
+                    ),
+                  ),
+                ]),
               ),
             ),
           ],
@@ -155,7 +187,7 @@ class _StoryAvatar extends StatelessWidget {
             gradient: borderGradient,
           ),
           child: Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.backgroundDark,
             ),
@@ -196,7 +228,23 @@ class _StoryAvatar extends StatelessWidget {
 }
 
 class _PostCard extends StatelessWidget {
-  const _PostCard();
+  final String authorName;
+  final String authorInitials;
+  final String timeLocation;
+  final String caption;
+  final String imageUrl;
+  final String likes;
+  final String comments;
+
+  const _PostCard({
+    required this.authorName,
+    required this.authorInitials,
+    required this.timeLocation,
+    required this.caption,
+    required this.imageUrl,
+    required this.likes,
+    required this.comments,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -221,10 +269,10 @@ class _PostCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   gradient: AppColors.primaryGradient,
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
-                    'PG',
-                    style: TextStyle(
+                    authorInitials,
+                    style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                       color: Colors.white,
@@ -237,11 +285,11 @@ class _PostCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Paula González',
+                    authorName,
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                   Text(
-                    'Hace 2 horas • Madrid',
+                    timeLocation,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
@@ -258,7 +306,7 @@ class _PostCard extends StatelessWidget {
 
           // Caption
           Text(
-            'Por fin logramos entrar a la sala de calderas de la antigua fábrica. La luz antrando por los ventanales rotos era increíble. 🏭✨',
+            caption,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.4),
           ),
           const SizedBox(height: 12),
@@ -267,7 +315,7 @@ class _PostCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Image.network(
-              'https://images.unsplash.com/photo-1565557623262-b51c2513a641?q=80&w=800',
+              imageUrl,
               width: double.infinity,
               height: 220,
               fit: BoxFit.cover,
@@ -292,9 +340,9 @@ class _PostCard extends StatelessWidget {
                 color: AppColors.textMuted,
               ),
               const SizedBox(width: 6),
-              const Text(
-                '124',
-                style: TextStyle(
+              Text(
+                likes,
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
@@ -307,9 +355,9 @@ class _PostCard extends StatelessWidget {
                 color: AppColors.textMuted,
               ),
               const SizedBox(width: 6),
-              const Text(
-                '12',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+              Text(
+                comments,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
               ),
               const Spacer(),
               const Icon(
@@ -320,7 +368,5 @@ class _PostCard extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
   }
 }

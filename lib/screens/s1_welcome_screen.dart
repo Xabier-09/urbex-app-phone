@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'auth_screen.dart';
+import 'onboarding_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -40,41 +41,50 @@ class WelcomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const SizedBox(height: 200),
+                const Spacer(flex: 3),
 
                 // Logo Area
-                Text(
-                  'UrbexApp.',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.displayLarge?.copyWith(fontSize: 42),
+                const Icon(
+                  Icons.explore_rounded,
+                  size: 52,
+                  color: AppColors.accentBlue1,
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'URBEXAPP',
+                  style: TextStyle(
+                    fontSize: 42,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: 1.5,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Explora lo inexplorado.',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  style: TextStyle(
                     fontWeight: FontWeight.w300,
                     fontSize: 16,
-                    letterSpacing: 1.0,
+                    letterSpacing: 0.5,
                     color: Colors.white.withValues(alpha: 0.6),
                   ),
                 ),
 
-                const SizedBox(height: 50),
+                const SizedBox(height: 48),
 
                 // Pills / Features
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _FeaturePill(icon: Icons.map_rounded, text: 'Rutas'),
+                    _FeaturePill(icon: Icons.photo_camera_rounded, text: 'Fotografía'),
+                    const SizedBox(width: 8),
+                    _FeaturePill(icon: Icons.map_rounded, text: 'Mapas'),
                     const SizedBox(width: 8),
                     _FeaturePill(icon: Icons.group_rounded, text: 'Comunidad'),
-                    const SizedBox(width: 8),
-                    _FeaturePill(icon: Icons.shield_rounded, text: 'Seguro'),
                   ],
                 ),
 
-                const Spacer(),
+                const Spacer(flex: 4),
 
                 // CTA Button (Liquid Glass)
                 Padding(
@@ -83,7 +93,7 @@ class WelcomeScreen extends StatelessWidget {
                     onTap: () {
                       Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(builder: (_) => const AuthScreen()),
+                        MaterialPageRoute(builder: (_) => const OnboardingScreen()),
                       );
                     },
                     borderRadius: BorderRadius.circular(30),
@@ -101,15 +111,24 @@ class WelcomeScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: const Center(
-                        child: Text(
-                          'Comenzar',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'Comenzar aventura',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(width: 10),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 20,
                             color: Colors.white,
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
@@ -122,7 +141,9 @@ class WelcomeScreen extends StatelessWidget {
                   onTap: () {
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (_) => const AuthScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const AuthScreen(isLogin: true),
+                      ),
                     );
                   },
                   child: Text(
@@ -133,7 +154,7 @@ class WelcomeScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 24),
               ],
             ),
           ),
@@ -161,7 +182,7 @@ class _FeaturePill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: Colors.white),
+          Icon(icon, size: 14, color: Colors.white),
           const SizedBox(width: 6),
           Text(text, style: const TextStyle(fontSize: 12, color: Colors.white)),
         ],

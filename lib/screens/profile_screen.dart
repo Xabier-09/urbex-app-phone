@@ -26,9 +26,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final user = Supabase.instance.client.auth.currentUser;
       final userId = user?.id;
       final email = user?.email;
+      final metadataUsername = user?.userMetadata?['username'] as String?;
 
-      // Set display name from email
-      if (email != null && email.contains('@')) {
+      // Set display name from metadata or email
+      if (metadataUsername != null && metadataUsername.isNotEmpty) {
+        _displayName = metadataUsername;
+      } else if (email != null && email.contains('@')) {
         final namePart = email.split('@').first;
         _displayName = namePart[0].toUpperCase() + namePart.substring(1);
       }

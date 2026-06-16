@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:urbex_app_android/screens/auth_screen.dart';
 import 'package:urbex_app_android/screens/main_wrapper.dart';
 import 'package:urbex_app_android/screens/onboarding_screen.dart';
+import 'package:urbex_app_android/screens/s1_welcome_screen.dart';
 import 'package:urbex_app_android/theme/app_colors.dart';
 import 'package:urbex_app_android/theme/app_theme.dart';
 
@@ -65,7 +66,7 @@ class _AppGateState extends State<_AppGate> {
 
     final userId = Supabase.instance.client.auth.currentUser?.id;
     if (userId == null) {
-      return const AuthScreen();
+      return const WelcomeScreen();
     }
 
     try {

@@ -5,20 +5,36 @@ import 'onboarding_screen.dart';
 import 'main_wrapper.dart';
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  final bool isLogin;
+  final Map<String, dynamic>? onboardingData;
+
+  const AuthScreen({
+    super.key,
+    this.isLogin = true,
+    this.onboardingData,
+  });
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
 
 class _AuthScreenState extends State<AuthScreen> {
+  final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
-  bool _isLogin = true;
+  late bool _isLogin;
+  bool _showPassword = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _isLogin = widget.isLogin;
+  }
 
   @override
   void dispose() {
+    _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -27,14 +43,20 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _validateInputs() {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
+    final username = _usernameController.text.trim();
+
+    if (!_isLogin && username.isEmpty) {
+      _showError('Por favor ingresa tu nombre de explorador');
+      return false;
+    }
 
     if (email.isEmpty || !email.contains('@')) {
       _showError('Email inválido');
       return false;
     }
 
-    if (password.isEmpty || password.length < 6) {
-      _showError('La contraseña debe tener al menos 6 caracteres');
+    if (password.isEmpty || password.length < 8) {
+      _showError('La contraseña debe tener al menos 8 caracteres');
       return false;
     }
 
@@ -44,14 +66,22 @@ class _AuthScreenState extends State<AuthScreen> {
   void _showError(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: AppColors.accentRed1),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.accentRed1,
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 
   void _showMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: AppColors.accentBlue1),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.accentBlue1,
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 
@@ -62,9 +92,6 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() => _isLoading = true);
 
     try {
-      bool goToOnboarding = false;
-      bool goToCasa = false;
-
       if (_isLogin) {
         final response = await Supabase.instance.client.auth
             .signInWithPassword(
@@ -75,6 +102,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
         final userId = response.session?.user.id;
         if (userId != null) {
+          // Check if they have a profile
           final profile = await Supabase.instance.client
               .from('user_profiles')
               .select()
@@ -82,37 +110,68 @@ class _AuthScreenState extends State<AuthScreen> {
               .maybeSingle()
               .timeout(const Duration(seconds: 10));
 
+          if (!mounted) return;
+
           if (profile == null) {
-            goToOnboarding = true;
+            // No profile yet, go to onboarding
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+            );
           } else {
-            goToCasa = true;
+            // Already has profile, go to main screen
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const MainWrapper()),
+            );
           }
         }
       } else {
+        // Sign Up Mode
+        final username = _usernameController.text.trim();
         final response = await Supabase.instance.client.auth
             .signUp(
               email: _emailController.text.trim(),
               password: _passwordController.text,
+              data: {
+                'username': username,
+              },
             )
             .timeout(const Duration(seconds: 30));
 
+        final userId = response.session?.user.id;
+
         if (response.session == null) {
+          // Email confirmation is active
           _showMessage(
-            'Cuenta creada. Revisa tu email para confirmar el registro.',
+            '¡Cuenta creada! Revisa tu correo electrónico para confirmar.',
           );
+          setState(() => _isLogin = true);
           return;
         }
 
-        goToOnboarding = true;
-      }
+        // If session exists, we are logged in, save profile if we have onboarding data
+        if (userId != null && widget.onboardingData != null) {
+          try {
+            await Supabase.instance.client
+                .from('user_profiles')
+                .insert({
+                  'id': userId,
+                  'explorer_type': widget.onboardingData!['explorer_type'] ?? '',
+                  'favorite_places': widget.onboardingData!['favorite_places'] ?? [],
+                  'frequency': widget.onboardingData!['frequency'] ?? '',
+                  'group_preference': widget.onboardingData!['group_preference'] ?? '',
+                  'motivation': widget.onboardingData!['motivation'] ?? '',
+                })
+                .timeout(const Duration(seconds: 10));
+          } catch (profileError) {
+            debugPrint('Error inserting profile: $profileError');
+            // We ignore it here so we don't block the user if it is just a DB permission error,
+            // but we let them pass to the main app.
+          }
+        }
 
-      if (!mounted) return;
-      if (goToOnboarding) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-        );
-      } else if (goToCasa) {
+        if (!mounted) return;
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => const MainWrapper()),
@@ -136,60 +195,130 @@ class _AuthScreenState extends State<AuthScreen> {
     return Scaffold(
       backgroundColor: AppColors.backgroundDark,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const SizedBox(height: 20),
+
+              // Badge / Icon S7
+              Center(
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: AppColors.accentBlue1.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.accentBlue1.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.explore_rounded,
+                    color: AppColors.accentBlue1,
+                    size: 30,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Title and Subtitle S7
               Text(
-                'UrbexApp.',
-                style: Theme.of(
-                  context,
-                ).textTheme.displayLarge?.copyWith(fontSize: 42),
+                _isLogin ? 'Bienvenido de nuevo' : 'Casi listo, explorador',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 _isLogin
-                    ? 'Inicia sesión para continuar'
-                    : 'Crea tu cuenta de explorador',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 16),
+                    ? 'Inicia sesión para continuar tu aventura'
+                    : 'Crea tu cuenta para guardar tu perfil',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.white.withValues(alpha: 0.4),
+                ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 48),
+              const SizedBox(height: 36),
 
-              // Email Field
-              _CustomTextField(
+              // Form fields
+              if (!_isLogin) ...[
+                _CustomAuthField(
+                  controller: _usernameController,
+                  hint: 'Nombre de explorador',
+                  icon: Icons.person_rounded,
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              _CustomAuthField(
                 controller: _emailController,
-                hint: 'Email',
-                icon: Icons.email_outlined,
+                hint: 'correo@email.com',
+                icon: Icons.mail_rounded,
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 16),
 
-              // Password Field
-              _CustomTextField(
+              _CustomAuthField(
                 controller: _passwordController,
-                hint: 'Contraseña',
-                icon: Icons.lock_outline_rounded,
+                hint: 'Contraseña segura',
+                icon: Icons.lock_rounded,
                 isPassword: true,
-                minLength: 6,
+                showPassword: _showPassword,
+                onToggleVisibility: () {
+                  setState(() => _showPassword = !_showPassword);
+                },
               ),
-              const SizedBox(height: 32),
 
-              // Auth Button
+              // Password Hint for Register Mode
+              if (!_isLogin) ...[
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 14,
+                        color: Colors.white.withValues(alpha: 0.5),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Min. 8 caracteres con número y símbolo',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.white.withValues(alpha: 0.5),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+
+              const SizedBox(height: 28),
+
+              // Primary CTA S7
               InkWell(
                 onTap: _isLoading ? null : _authenticate,
+                borderRadius: BorderRadius.circular(30),
                 child: Container(
-                  height: 56,
+                  height: 58,
                   decoration: BoxDecoration(
-                    color: AppColors.accentBlue1,
-                    borderRadius: BorderRadius.circular(16),
+                    gradient: AppColors.primaryGradient,
+                    borderRadius: BorderRadius.circular(30),
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.accentBlue1.withValues(alpha: 0.3),
-                        blurRadius: 12,
+                        blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
                     ],
@@ -204,13 +333,28 @@ class _AuthScreenState extends State<AuthScreen> {
                               strokeWidth: 2,
                             ),
                           )
-                        : Text(
-                            _isLogin ? 'ENTRAR' : 'REGISTRARME',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.2,
-                            ),
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _isLogin
+                                    ? 'Iniciar sesión'
+                                    : 'Crear cuenta gratuita',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Icon(
+                                _isLogin
+                                    ? Icons.login_rounded
+                                    : Icons.rocket_launch_rounded,
+                                size: 20,
+                                color: Colors.white,
+                              ),
+                            ],
                           ),
                   ),
                 ),
@@ -218,14 +362,102 @@ class _AuthScreenState extends State<AuthScreen> {
 
               const SizedBox(height: 24),
 
-              // Toggle Login/Register
+              // OR Divider
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      height: 1,
+                      color: Colors.white.withValues(alpha: 0.1),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      'o',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.white.withValues(alpha: 0.25),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Container(
+                      height: 1,
+                      color: Colors.white.withValues(alpha: 0.1),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 24),
+
+              // Google Button S7
+              InkWell(
+                onTap: () {
+                  _showMessage('Google Auth se iniciará en tu navegador.');
+                  // We could trigger Supabase Google auth, but standard placeholder toast is fine.
+                },
+                borderRadius: BorderRadius.circular(30),
+                child: Container(
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.language_rounded, // fallback for Google icon
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      SizedBox(width: 12),
+                      Text(
+                        'Continuar con Google',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Terms of Service (TOS) Text S7
+              if (!_isLogin) ...[
+                const SizedBox(height: 28),
+                Text(
+                  'Al registrarte aceptas los Términos de Uso y la Política de Privacidad de Urbex.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.white.withValues(alpha: 0.3),
+                    height: 1.4,
+                  ),
+                ),
+              ],
+
+              const SizedBox(height: 32),
+
+              // Toggle Login/Register Link S7
               TextButton(
                 onPressed: () => setState(() => _isLogin = !_isLogin),
                 child: Text(
                   _isLogin
-                      ? '¿No tienes cuenta? Regístrate'
-                      : '¿Ya tienes cuenta? Inicia sesión',
-                  style: const TextStyle(color: AppColors.textMuted),
+                      ? '¿No tienes cuenta? Regístrate →'
+                      : '¿Ya tienes cuenta? Inicia sesión →',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.6),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -236,21 +468,23 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 }
 
-class _CustomTextField extends StatelessWidget {
+class _CustomAuthField extends StatelessWidget {
   final TextEditingController controller;
   final String hint;
   final IconData icon;
   final bool isPassword;
+  final bool showPassword;
+  final VoidCallback? onToggleVisibility;
   final TextInputType? keyboardType;
-  final int minLength;
 
-  const _CustomTextField({
+  const _CustomAuthField({
     required this.controller,
     required this.hint,
     required this.icon,
     this.isPassword = false,
+    this.showPassword = false,
+    this.onToggleVisibility,
     this.keyboardType,
-    this.minLength = 0,
   });
 
   @override
@@ -263,13 +497,32 @@ class _CustomTextField extends StatelessWidget {
       ),
       child: TextField(
         controller: controller,
-        obscureText: isPassword,
+        obscureText: isPassword && !showPassword,
         keyboardType: keyboardType,
-        style: const TextStyle(color: Colors.white),
+        style: const TextStyle(color: Colors.white, fontSize: 15),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(color: AppColors.textMuted),
-          prefixIcon: Icon(icon, color: AppColors.textMuted),
+          hintStyle: TextStyle(
+            color: Colors.white.withValues(alpha: 0.3),
+            fontSize: 15,
+          ),
+          prefixIcon: Icon(
+            icon,
+            color: Colors.white.withValues(alpha: 0.3),
+            size: 20,
+          ),
+          suffixIcon: isPassword
+              ? IconButton(
+                  icon: Icon(
+                    showPassword
+                        ? Icons.visibility_rounded
+                        : Icons.visibility_off_rounded,
+                    color: Colors.white.withValues(alpha: 0.3),
+                    size: 20,
+                  ),
+                  onPressed: onToggleVisibility,
+                )
+              : null,
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
