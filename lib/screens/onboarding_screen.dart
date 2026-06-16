@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_colors.dart';
 import 'auth_screen.dart';
 import 'main_wrapper.dart';
+import 's1_welcome_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -298,7 +299,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     onPressed: _currentStep > 0 ? _goBack : () {
                       Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+                        MaterialPageRoute(builder: (_) => WelcomeScreen()),
                       );
                     },
                   ),
