@@ -36,7 +36,27 @@ class _MainWrapperState extends State<MainWrapper> {
       body: Stack(
         children: [
           // The current screen
-          IndexedStack(index: _selectedIndex, children: _screens),
+          IndexedStack(
+            index: _selectedIndex,
+            children: _screens
+                .asMap()
+                .entries
+                .map((entry) {
+                  final isSelected = entry.key == _selectedIndex;
+                  return AnimatedOpacity(
+                    opacity: isSelected ? 1 : 0,
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    child: AnimatedScale(
+                      scale: isSelected ? 1 : 0.99,
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      child: entry.value,
+                    ),
+                  );
+                })
+                .toList(growable: false),
+          ),
 
           // Floating Liquid Glass Navigation
           LiquidGlassNav(

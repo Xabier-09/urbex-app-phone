@@ -2,7 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../models/social_user.dart';
+import '../services/social_repository.dart';
 import '../theme/app_colors.dart';
+import '../widgets/social_user_tile.dart';
+import 'user_profile_screen.dart';
 
 class UserSearchScreen extends StatefulWidget {
   const UserSearchScreen({super.key});
@@ -16,9 +21,10 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
   Timer? _searchDebounce;
   int _requestGeneration = 0;
   String _query = '';
-  List<_SearchUser> _results = [];
+  List<SocialUser> _results = [];
   String? _errorMessage;
   bool _isLoading = false;
+  final _repository = SocialRepository();
 
   @override
   void dispose() {
@@ -48,11 +54,10 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
 
   Future<void> _searchUsers(String query, int generation) async {
     try {
-      final response = await Supabase.instance.client
-          .rpc('search_registered_users', params: {'search_term': query})
+      final results = await _repository
+          .searchUsers(query)
           .timeout(const Duration(seconds: 12));
 
-      final results = _parseResults(response);
       if (!mounted || generation != _requestGeneration) return;
 
       setState(() {
@@ -79,33 +84,6 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
     }
   }
 
-  List<_SearchUser> _parseResults(Object? response) {
-    if (response is! List) {
-      throw const FormatException('Unexpected user search response.');
-    }
-
-    return response
-        .map((row) {
-          if (row is! Map) {
-            throw const FormatException('Unexpected user search row.');
-          }
-
-          final data = Map<String, dynamic>.from(row);
-          final displayName = data['display_name'];
-          final username = data['username'];
-          if (displayName is! String ||
-              (username != null && username is! String)) {
-            throw const FormatException('Invalid user search result.');
-          }
-
-          return _SearchUser(
-            displayName: displayName,
-            username: username as String?,
-          );
-        })
-        .toList(growable: false);
-  }
-
   void _setSearchError(int generation, String message) {
     if (!mounted || generation != _requestGeneration) return;
 
@@ -122,6 +100,31 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
       _isLoading = true;
     });
     unawaited(_searchUsers(_query, generation));
+  }
+
+  void _openProfile(String userId) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => UserProfileScreen(userId: userId),
+      ),
+    );
+    if (mounted && _query.length >= 2) _retrySearch();
+  }
+
+  void _updateFollowStatus(String userId, bool isFollowing) {
+    setState(() {
+      _results = _results
+          .map(
+            (user) => user.id == userId
+                ? user.copyWith(
+                    isFollowing: isFollowing,
+                    followersCount:
+                        user.followersCount + (isFollowing ? 1 : -1),
+                  )
+                : user,
+          )
+          .toList(growable: false);
+    });
   }
 
   Widget _buildContent() {
@@ -164,40 +167,17 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.only(top: 8, bottom: 100),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       itemCount: _results.length,
-      separatorBuilder: (_, _) => Divider(
-        color: Colors.white.withValues(alpha: 0.06),
-        height: 1,
-        indent: 76,
-      ),
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final user = _results[index];
-        return ListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 4,
-          ),
-          leading: const CircleAvatar(
-            backgroundColor: AppColors.cardFill,
-            child: Icon(
-              Icons.person_outline_rounded,
-              color: AppColors.textMuted,
-            ),
-          ),
-          title: Text(
-            user.displayName,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          subtitle: user.username == null
-              ? null
-              : Text(
-                  '@${user.username}',
-                  style: const TextStyle(color: AppColors.textMuted),
-                ),
+        return SocialUserTile(
+          user: user,
+          onTap: () => _openProfile(user.id),
+          onFollowChanged: (isFollowing) {
+            _updateFollowStatus(user.id, isFollowing);
+          },
         );
       },
     );
@@ -261,13 +241,6 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
       ),
     );
   }
-}
-
-class _SearchUser {
-  const _SearchUser({required this.displayName, this.username});
-
-  final String displayName;
-  final String? username;
 }
 
 class _SearchMessage extends StatelessWidget {

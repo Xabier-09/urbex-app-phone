@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../widgets/glass_card.dart';
 
 class StoreScreen extends StatefulWidget {
   const StoreScreen({super.key});
@@ -61,7 +62,10 @@ class _StoreScreenState extends State<StoreScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: TextField(
-                        style: const TextStyle(color: Colors.white, fontSize: 14),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                        ),
                         decoration: InputDecoration(
                           hintText: 'Buscar equipo, mapas, guías...',
                           hintStyle: TextStyle(
@@ -144,7 +148,8 @@ class _StoreScreenState extends State<StoreScreen> {
                             title: 'Chaqueta Táctica Ghost',
                             price: '€ 120.00',
                             imageHeight: 170,
-                            image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400',
+                            image:
+                                'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=400',
                             isFav: true,
                           ),
                           const SizedBox(height: 16),
@@ -152,7 +157,8 @@ class _StoreScreenState extends State<StoreScreen> {
                             title: 'Linterna Pro 5000lm',
                             price: '€ 45.99',
                             imageHeight: 110,
-                            image: 'https://images.unsplash.com/photo-1529336953128-a85760f58cb5?w=400',
+                            image:
+                                'https://images.unsplash.com/photo-1529336953128-a85760f58cb5?w=400',
                             isFav: false,
                           ),
                           const SizedBox(height: 16),
@@ -160,7 +166,8 @@ class _StoreScreenState extends State<StoreScreen> {
                             title: 'Guantes Anticorte Lvl5',
                             price: '€ 24.50',
                             imageHeight: 140,
-                            image: 'https://images.unsplash.com/photo-1588854337236-6889d631faa8?w=400',
+                            image:
+                                'https://images.unsplash.com/photo-1588854337236-6889d631faa8?w=400',
                             isFav: false,
                           ),
                         ],
@@ -176,7 +183,8 @@ class _StoreScreenState extends State<StoreScreen> {
                             title: 'Pantalón Cargo Urbex',
                             price: '€ 85.50',
                             imageHeight: 130,
-                            image: 'https://images.unsplash.com/photo-1517462964-21fdcec3f25b?w=400',
+                            image:
+                                'https://images.unsplash.com/photo-1517462964-21fdcec3f25b?w=400',
                             isFav: false,
                           ),
                           const SizedBox(height: 16),
@@ -184,7 +192,8 @@ class _StoreScreenState extends State<StoreScreen> {
                             title: 'Botas Trekking Titan',
                             price: '€ 149.00',
                             imageHeight: 170,
-                            image: 'https://images.unsplash.com/photo-1520639888713-7851133b1ed0?w=400',
+                            image:
+                                'https://images.unsplash.com/photo-1520639888713-7851133b1ed0?w=400',
                             isFav: false,
                           ),
                           const SizedBox(height: 16),
@@ -192,7 +201,8 @@ class _StoreScreenState extends State<StoreScreen> {
                             title: 'Mochila Explorer 40L',
                             price: '€ 89.90',
                             imageHeight: 120,
-                            image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400',
+                            image:
+                                'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400',
                             isFav: false,
                           ),
                         ],
@@ -214,11 +224,7 @@ class _StoreFilterChip extends StatelessWidget {
   final IconData? icon;
   final Color color;
 
-  const _StoreFilterChip({
-    required this.label,
-    this.icon,
-    required this.color,
-  });
+  const _StoreFilterChip({required this.label, this.icon, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -246,11 +252,7 @@ class _StoreFilterChip extends StatelessWidget {
           ),
           if (icon != null) ...[
             const SizedBox(width: 4),
-            Icon(
-              Icons.keyboard_arrow_down_rounded,
-              size: 14,
-              color: color,
-            ),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 14, color: color),
           ],
         ],
       ),
@@ -275,13 +277,10 @@ class _ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GlassCard(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.cardFill,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.cardStroke),
-      ),
+      radius: 16,
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -300,7 +299,10 @@ class _ProductCard extends StatelessWidget {
                       height: imageHeight,
                       color: Colors.grey[850],
                       child: const Center(
-                        child: Icon(Icons.image_not_supported, color: Colors.white24),
+                        child: Icon(
+                          Icons.image_not_supported,
+                          color: Colors.white24,
+                        ),
                       ),
                     );
                   },
@@ -316,7 +318,9 @@ class _ProductCard extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                      isFav
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
                       color: isFav ? AppColors.accentRed1 : Colors.white,
                       size: 16,
                     ),

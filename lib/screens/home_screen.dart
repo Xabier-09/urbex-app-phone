@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../widgets/glass_card.dart';
+import 'user_search_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -29,15 +31,16 @@ class HomeScreen extends StatelessWidget {
                         context,
                       ).textTheme.displayLarge?.copyWith(fontSize: 24),
                     ),
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.cardFill,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.cardStroke),
-                      ),
-                      child: const Icon(Icons.search_rounded, size: 20),
+                    IconButton(
+                      tooltip: 'Buscar exploradores',
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const UserSearchScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.search_rounded, size: 20),
                     ),
                   ],
                 ),
@@ -53,43 +56,18 @@ class HomeScreen extends StatelessWidget {
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   children: [
-                    _StoryAvatar(
-                      name: 'Tu historia',
-                      isUser: true,
-                      image:
-                          'https://images.unsplash.com/photo-1542451313056-b7c8e626645f?w=200',
-                    ),
-                    const SizedBox(width: 16),
-                    _StoryAvatar(
-                      name: 'Cris23',
-                      isUser: false,
-                      hasNew: true,
-                      image:
-                          'https://images.unsplash.com/photo-1579781354199-121af2d88fae?w=200',
-                    ),
-                    const SizedBox(width: 16),
-                    _StoryAvatar(
-                      name: 'URBN_X',
-                      isUser: false,
-                      hasNew: true,
-                      image:
-                          'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200',
-                    ),
-                    const SizedBox(width: 16),
-                    _StoryAvatar(
-                      name: 'Ghost',
-                      isUser: false,
-                      hasNew: false,
-                      image:
-                          'https://images.unsplash.com/photo-1533282960533-51328aa26818?w=200',
-                    ),
-                    const SizedBox(width: 16),
-                    _StoryAvatar(
-                      name: 'Lara',
-                      isUser: false,
-                      hasNew: false,
-                      image:
-                          'https://images.unsplash.com/photo-1517522204768-3d120a178ba7?w=200',
+                    // No stories yet
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        child: Text(
+                          'Sin historias recientes',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.3),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -101,40 +79,43 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.only(top: 10, bottom: 100),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    child: _PostCard(
-                      authorName: 'Paula González',
-                      authorInitials: 'PG',
-                      timeLocation: 'Hace 2 horas • Madrid',
-                      caption: 'Por fin logramos entrar a la sala de calderas de la antigua fábrica. La luz antrando por los ventanales rotos era increíble. 🏭✨',
-                      imageUrl: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?q=80&w=800',
-                      likes: '124',
-                      comments: '12',
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 40,
                     ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    child: _PostCard(
-                      authorName: 'Sara Mendez',
-                      authorInitials: 'SM',
-                      timeLocation: 'Hace 5 horas • Barcelona',
-                      caption: 'Ayer visitamos el antiguo sanatorio. El ambiente estaba muy tenso pero las fotos valieron la pena. 📸🏚️',
-                      imageUrl: 'https://images.unsplash.com/photo-1579781354199-121af2d88fae?q=80&w=800',
-                      likes: '89',
-                      comments: '5',
-                    ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    child: _PostCard(
-                      authorName: 'Javi Ruiz',
-                      authorInitials: 'JR',
-                      timeLocation: 'Ayer • Valencia',
-                      caption: 'Dejo unas fotos del tren abandonado que encontramos en mitad de la nada. Naturaleza recuperando su espacio 🌿🚂',
-                      imageUrl: 'https://images.unsplash.com/photo-1533282960533-51328aa26818?q=80&w=800',
-                      likes: '210',
-                      comments: '24',
+                    child: GlassCard(
+                      width: double.infinity,
+                      radius: 24,
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.photo_camera_outlined,
+                            color: Colors.white.withValues(alpha: 0.2),
+                            size: 48,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Aún no hay publicaciones',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.3),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Las exploraciones de la comunidad aparecerán aquí',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.2),
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ]),
@@ -357,7 +338,10 @@ class _PostCard extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 comments,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 13,
+                ),
               ),
               const Spacer(),
               const Icon(
@@ -372,4 +356,3 @@ class _PostCard extends StatelessWidget {
     );
   }
 }
-

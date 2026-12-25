@@ -11,10 +11,10 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   bool _showSpotCard = false;
-  String _selectedSpotTitle = 'Fábrica Textil Abandonada';
-  String _selectedSpotSub = 'A 2.4 km • Dificultad Media';
-  IconData _selectedSpotIcon = Icons.factory_rounded;
-  Color _selectedSpotColor = AppColors.accentOrange1;
+  String _selectedSpotTitle = '';
+  String _selectedSpotSub = '';
+  IconData _selectedSpotIcon = Icons.place_rounded;
+  Color _selectedSpotColor = AppColors.accentBlue1;
 
   void _selectSpot(String title, String subtitle, IconData icon, Color color) {
     setState(() {
@@ -59,10 +59,16 @@ class _MapScreenState extends State<MapScreen> {
               children: [
                 // Search Bar
                 GlassCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: Row(
                     children: [
-                      const Icon(Icons.search_rounded, color: AppColors.textMuted),
+                      const Icon(
+                        Icons.search_rounded,
+                        color: AppColors.textMuted,
+                      ),
                       const SizedBox(width: 12),
                       const Expanded(
                         child: TextField(
@@ -78,7 +84,11 @@ class _MapScreenState extends State<MapScreen> {
                           ),
                         ),
                       ),
-                      const Icon(Icons.mic_rounded, color: AppColors.textMuted, size: 20),
+                      const Icon(
+                        Icons.mic_rounded,
+                        color: AppColors.textMuted,
+                        size: 20,
+                      ),
                       const SizedBox(width: 12),
                       Container(
                         padding: const EdgeInsets.all(6),
@@ -126,57 +136,12 @@ class _MapScreenState extends State<MapScreen> {
             ),
           ),
 
-          // Simulated Map Pins
-          Positioned(
-            top: 320,
-            left: 140,
-            child: _MapPin(
-              icon: Icons.factory_rounded,
-              color: AppColors.accentOrange1,
-              size: 40,
-              onTap: () => _selectSpot(
-                'Fábrica Textil Abandonada',
-                'A 2.4 km • Dificultad Media',
-                Icons.factory_rounded,
-                AppColors.accentOrange1,
-              ),
-            ),
-          ),
-          Positioned(
-            top: 420,
-            right: 130,
-            child: _MapPin(
-              icon: Icons.local_hospital_rounded,
-              color: AppColors.accentRed1,
-              size: 32,
-              onTap: () => _selectSpot(
-                'Hospital Psiquiátrico Sur',
-                'A 5.1 km • Peligro Alto',
-                Icons.local_hospital_rounded,
-                AppColors.accentRed1,
-              ),
-            ),
-          ),
-          Positioned(
-            top: 270,
-            right: 70,
-            child: _MapPin(
-              icon: Icons.train_rounded,
-              color: AppColors.accentGreen1,
-              size: 36,
-              onTap: () => _selectSpot(
-                'Estación de Trenes Olvidada',
-                'A 12.8 km • Dificultad Fácil',
-                Icons.train_rounded,
-                AppColors.accentGreen1,
-              ),
-            ),
-          ),
+          // Map pins will be populated from backend data
 
           // User Location FAB
           AnimatedPositioned(
             duration: const Duration(milliseconds: 300),
-            bottom: _showSpotCard ? 275 : 110,
+            bottom: _showSpotCard ? 295 : 110,
             right: 20,
             child: FloatingActionButton(
               onPressed: () {
@@ -196,20 +161,9 @@ class _MapScreenState extends State<MapScreen> {
             bottom: _showSpotCard ? 100 : -250,
             left: 16,
             right: 16,
-            child: Container(
-              height: 165,
-              decoration: BoxDecoration(
-                color: AppColors.cardFill,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: AppColors.cardStroke),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.5),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
+            child: GlassCard(
+              height: 180,
+              radius: 24,
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -267,43 +221,22 @@ class _MapScreenState extends State<MapScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Card Mid: Image Row
-                  Row(
-                    children: [
-                      _buildImagePreview('https://images.unsplash.com/photo-1542451313-056-b7c8e626645f?w=200'),
-                      const SizedBox(width: 8),
-                      _buildImagePreview('https://images.unsplash.com/photo-1579781354199-121af2d88fae?w=200'),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Stack(
-                            fit: StackFit.loose,
-                            children: [
-                              Image.network(
-                                'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=200',
-                                height: 50,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
-                              ),
-                              Container(
-                                height: 50,
-                                color: Colors.black.withValues(alpha: 0.6),
-                                alignment: Alignment.center,
-                                child: const Text(
-                                  '+12 fotos',
-                                  style: TextStyle(
-                                    color: AppColors.accentBlue1,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                  // Card Mid: No photos yet
+                  Container(
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.03),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Sin fotos disponibles',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.3),
+                          fontSize: 12,
                         ),
                       ),
-                    ],
+                    ),
                   ),
                   const SizedBox(height: 12),
 
@@ -323,7 +256,11 @@ class _MapScreenState extends State<MapScreen> {
                             child: const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.directions_rounded, color: Colors.white, size: 16),
+                                Icon(
+                                  Icons.directions_rounded,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
                                 SizedBox(width: 8),
                                 Text(
                                   'Ruta segura',
@@ -355,7 +292,11 @@ class _MapScreenState extends State<MapScreen> {
                             child: const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.bookmark_rounded, color: Colors.white, size: 16),
+                                Icon(
+                                  Icons.bookmark_rounded,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
                                 SizedBox(width: 8),
                                 Text(
                                   'Guardar',

@@ -1,5 +1,8 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 import '../theme/app_colors.dart';
 
 class LiquidGlassNav extends StatelessWidget {
@@ -15,7 +18,7 @@ class LiquidGlassNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      bottom: 20, // To give a floating effect
+      bottom: 20,
       left: 16,
       right: 16,
       child: ClipRRect(
@@ -26,14 +29,29 @@ class LiquidGlassNav extends StatelessWidget {
             height: 70,
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: AppColors.glassFill,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white.withValues(alpha: 0.09),
+                  AppColors.glassFill,
+                ],
+              ),
               borderRadius: BorderRadius.circular(35),
-              border: Border.all(color: AppColors.cardStroke, width: 1),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.15),
+                width: 1,
+              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.4),
                   blurRadius: 40,
                   offset: const Offset(0, 16),
+                ),
+                BoxShadow(
+                  color: AppColors.accentBlue1.withValues(alpha: 0.08),
+                  blurRadius: 28,
+                  spreadRadius: -8,
                 ),
               ],
             ),
@@ -56,54 +74,71 @@ class LiquidGlassNav extends StatelessWidget {
   Widget _buildNavItem(int index, IconData icon, String label) {
     bool isSelected = selectedIndex == index;
 
-    return GestureDetector(
-      onTap: () => onItemSelected(index),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        width: 65,
-        height: 62,
-        decoration: BoxDecoration(
+    return SizedBox(
+      width: 65,
+      height: 62,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(31),
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onItemSelected(index);
+          },
           borderRadius: BorderRadius.circular(31),
-          gradient: isSelected ? AppColors.primaryGradient : null,
-          border: isSelected
-              ? Border.all(
-                  color: Colors.white.withValues(alpha: 0.25),
-                  width: 1,
-                )
-              : null,
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppColors.accentBlue1.withValues(alpha: 0.33),
-                    blurRadius: 12,
-                    offset: const Offset(0, 2),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 340),
+            curve: Curves.easeOutCubic,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(31),
+              gradient: isSelected ? AppColors.primaryGradient : null,
+              border: isSelected
+                  ? Border.all(
+                      color: Colors.white.withValues(alpha: 0.25),
+                      width: 1,
+                    )
+                  : null,
+              boxShadow: isSelected
+                  ? [
+                      BoxShadow(
+                        color: AppColors.accentBlue1.withValues(alpha: 0.33),
+                        blurRadius: 16,
+                        offset: const Offset(0, 3),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedScale(
+                  scale: isSelected ? 1 : 0.92,
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutBack,
+                  child: Icon(
+                    icon,
+                    size: 22,
+                    color: isSelected
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.5),
                   ),
-                ]
-              : null,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 22,
-              color: isSelected
-                  ? Colors.white
-                  : Colors.white.withValues(alpha: 0.5),
+                ),
+                const SizedBox(height: 5),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 220),
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.3),
+                    letterSpacing: 0.6,
+                  ),
+                  child: Text(label),
+                ),
+              ],
             ),
-            const SizedBox(height: 5),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected
-                    ? Colors.white
-                    : Colors.white.withValues(alpha: 0.3),
-                letterSpacing: 0.6,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../widgets/glass_card.dart';
 import 'user_search_screen.dart';
 
 class ChatsScreen extends StatelessWidget {
@@ -43,57 +44,57 @@ class ChatsScreen extends StatelessWidget {
             preferredSize: const Size.fromHeight(50),
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 20),
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.cardFill,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: AppColors.cardStroke),
-              ),
-              child: TabBar(
-                dividerColor: Colors.transparent,
-                indicator: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
-                  color: AppColors.accentBlue1,
+              child: GlassCard(
+                width: double.infinity,
+                height: 44,
+                radius: 22,
+                padding: EdgeInsets.zero,
+                child: TabBar(
+                  dividerColor: Colors.transparent,
+                  indicator: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    color: AppColors.accentBlue1,
+                  ),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  labelColor: Colors.white,
+                  unselectedLabelColor: Colors.white.withValues(alpha: 0.44),
+                  labelStyle: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                  tabs: const [
+                    Tab(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.chat_bubble_rounded, size: 14),
+                          SizedBox(width: 6),
+                          Text('Mensajes'),
+                        ],
+                      ),
+                    ),
+                    Tab(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.smart_toy_rounded, size: 14),
+                          SizedBox(width: 6),
+                          Text('Bots'),
+                        ],
+                      ),
+                    ),
+                    Tab(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.forum_rounded, size: 14),
+                          SizedBox(width: 6),
+                          Text('Foros'),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                indicatorSize: TabBarIndicatorSize.tab,
-                labelColor: Colors.white,
-                unselectedLabelColor: Colors.white.withValues(alpha: 0.44),
-                labelStyle: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
-                tabs: const [
-                  Tab(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.chat_bubble_rounded, size: 14),
-                        SizedBox(width: 6),
-                        Text('Mensajes'),
-                      ],
-                    ),
-                  ),
-                  Tab(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.smart_toy_rounded, size: 14),
-                        SizedBox(width: 6),
-                        Text('Bots'),
-                      ],
-                    ),
-                  ),
-                  Tab(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.forum_rounded, size: 14),
-                        SizedBox(width: 6),
-                        Text('Foros'),
-                      ],
-                    ),
-                  ),
-                ],
               ),
             ),
           ),
@@ -119,48 +120,42 @@ class _ChatList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> chats = [
-      {
-        'name': 'Alex Vargas',
-        'initials': 'AV',
-        'msg': '¿Vamos el sábado a la fábrica?',
-        'time': '18:04',
-        'unread': 3,
-        'isGroup': false,
-      },
-      {
-        'name': 'Sara Mendez',
-        'initials': 'SM',
-        'msg': 'Las fotos del hospital quedaron brutales',
-        'time': 'Ayer',
-        'unread': 0,
-        'isGroup': false,
-      },
-      {
-        'name': 'Explorers Madrid 🗺️',
-        'initials': '',
-        'msg': 'Carlos: nuevo spot en Vallecas 🔥',
-        'time': 'Lun',
-        'unread': 12,
-        'isGroup': true,
-      },
-      {
-        'name': 'Paula González',
-        'initials': 'PG',
-        'msg': '📸 img_iglesia_gotika.jpg',
-        'time': 'Dom',
-        'unread': 0,
-        'isGroup': false,
-      },
-      {
-        'name': 'Javi Ruiz',
-        'initials': 'JR',
-        'msg': 'Confirmado, entramos por la parte del...',
-        'time': 'Vie',
-        'unread': 0,
-        'isGroup': false,
-      },
-    ];
+    final List<Map<String, dynamic>> chats = [];
+
+    if (chats.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 40),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.chat_bubble_outline_rounded,
+                color: Colors.white.withValues(alpha: 0.2),
+                size: 48,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Sin conversaciones',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.3),
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Tus chats aparecerán aquí',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return ListView.separated(
       padding: const EdgeInsets.only(top: 16, bottom: 100),
@@ -432,38 +427,7 @@ class _ForosViewState extends State<_ForosView> {
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> threads = [
-      {
-        'category': 'RUTAS',
-        'color': AppColors.accentBlue1,
-        'time': '2h',
-        'title': 'Fábrica Ford en Leganés — entrada segura por el norte ✅',
-        'author': 'Alex Vargas',
-        'initials': 'AV',
-        'likes': '48',
-        'comments': '23',
-      },
-      {
-        'category': 'SEGURIDAD',
-        'color': AppColors.accentRed1,
-        'time': '5h',
-        'title': '⚠️ Policía regularmente en Hospital Sur — evitad los martes',
-        'author': 'Sara Mendez',
-        'initials': 'SM',
-        'likes': '87',
-        'comments': '41',
-      },
-      {
-        'category': 'TÉCNICA',
-        'color': AppColors.accentOrange1,
-        'time': 'Ayer',
-        'title': 'Guía completa: cómo fotografiar sin flash en interiores oscuros',
-        'author': 'Javi Ruiz',
-        'initials': 'JR',
-        'likes': '124',
-        'comments': '67',
-      },
-    ];
+    final List<Map<String, dynamic>> threads = [];
 
     // Filter threads
     final filteredThreads = _selectedCategory == 'Todo'

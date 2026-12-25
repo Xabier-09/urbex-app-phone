@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_colors.dart';
+import '../widgets/glass_card.dart';
 import 's1_welcome_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -131,17 +132,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 fit: StackFit.expand,
                 children: [
                   // Banner Image
-                  Image.network(
-                    'https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?w=800',
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: Colors.grey[800],
-                        child: const Center(
-                          child: Icon(Icons.image_not_supported),
-                        ),
-                      );
-                    },
+                  Container(
+                    color: Colors.grey[900],
                   ),
                   // Dark Gradient Overlay
                   Container(
@@ -176,17 +168,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               width: 3,
                             ),
                           ),
-                          child: ClipOval(
-                            child: Image.network(
-                              'https://images.unsplash.com/photo-1542451313056-b7c8e626645f?w=200',
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
-                                  color: Colors.grey[800] ?? Colors.grey,
-                                  child: const Icon(Icons.person),
-                                );
-                              },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.grey[800],
+                              shape: BoxShape.circle,
                             ),
+                            child: const Icon(Icons.person, color: Colors.white54, size: 36),
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -220,7 +207,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ),
                                   const SizedBox(width: 12),
                                   Text(
-                                    '24 spots',
+                                    '0 spots',
                                     style: TextStyle(
                                       color: AppColors.textMuted,
                                       fontSize: 13,
@@ -265,31 +252,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 12),
-                  _isLoading
-                      ? const Center(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: CircularProgressIndicator(
-                              color: AppColors.accentBlue1,
-                              strokeWidth: 2,
+                  GlassCard(
+                    width: double.infinity,
+                    radius: 20,
+                    padding: const EdgeInsets.all(16),
+                    child: _isLoading
+                        ? const Center(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              child: CircularProgressIndicator(
+                                color: AppColors.accentBlue1,
+                                strokeWidth: 2,
+                              ),
                             ),
+                          )
+                        : Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: _favoritePreferences.isNotEmpty
+                                ? _favoritePreferences
+                                    .map((label) => _ProfileChip(label: label))
+                                    .toList()
+                                : [
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
+                                      child: Text(
+                                        'Completa el onboarding para ver tus preferencias',
+                                        style: TextStyle(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                           ),
-                        )
-                      : Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: _favoritePreferences.isNotEmpty
-                              ? _favoritePreferences
-                                  .map((label) => _ProfileChip(label: label))
-                                  .toList()
-                              : [
-                                  _ProfileChip(label: 'Lugares Abandonados'),
-                                  _ProfileChip(label: 'Fábricas'),
-                                  _ProfileChip(label: 'Hospitales'),
-                                  _ProfileChip(label: 'Ir en Grupo'),
-                                  _ProfileChip(label: 'Fotografía'),
-                                ],
-                        ),
+                  ),
 
                   const SizedBox(height: 32),
 
@@ -338,33 +339,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
 
           // Image Grid
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 20,
-            ).copyWith(bottom: 120),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  return ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      'https://images.unsplash.com/photo-1518002171953-a080ee817e1f?w=300',
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          color: Colors.grey[800],
-                          child: const Icon(Icons.image_not_supported),
-                        );
-                      },
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 120),
+              child: Center(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 20),
+                    Icon(
+                      Icons.explore_outlined,
+                      color: Colors.white.withValues(alpha: 0.15),
+                      size: 48,
                     ),
-                  );
-                },
-                childCount: 12, // Dummy count
+                    const SizedBox(height: 12),
+                    Text(
+                      'Aún no tienes exploraciones',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.3),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
