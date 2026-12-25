@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_colors.dart';
+import 's1_welcome_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -14,6 +15,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _explorerType = '';
   List<String> _favoritePreferences = [];
   bool _isLoading = true;
+  bool _isSigningOut = false;
 
   @override
   void initState() {
@@ -83,6 +85,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _signOut() async {
+    setState(() => _isSigningOut = true);
+    try {
+      await Supabase.instance.client.auth.signOut();
+      if (!mounted) return;
+
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+        (_) => false,
+      );
+    } on AuthException catch (e) {
+      _showSignOutError(e.message);
+    } catch (e) {
+      _showSignOutError('No se pudo cerrar sesión: $e');
+    } finally {
+      if (mounted) setState(() => _isSigningOut = false);
+    }
+  }
+
+  void _showSignOutError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.accentRed1,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -259,6 +290,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   _ProfileChip(label: 'Fotografía'),
                                 ],
                         ),
+
+                  const SizedBox(height: 32),
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _isSigningOut ? null : _signOut,
+                      icon: _isSigningOut
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.logout_rounded),
+                      label: Text(
+                        _isSigningOut ? 'Cerrando sesión...' : 'Cerrar sesión',
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.accentRed1,
+                        side: const BorderSide(color: AppColors.accentRed1),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                    ),
+                  ),
 
                   const SizedBox(height: 32),
 

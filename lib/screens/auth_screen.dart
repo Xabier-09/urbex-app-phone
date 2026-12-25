@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_colors.dart';
 import 'onboarding_screen.dart';
 import 'main_wrapper.dart';
+
+const _googleAuthRedirectUri = 'com.urbex.app://login-callback';
 
 class AuthScreen extends StatefulWidget {
   final bool isLogin;
@@ -25,15 +29,21 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _isLoading = false;
   late bool _isLogin;
   bool _showPassword = false;
+  bool _googleAuthPending = false;
+  late final StreamSubscription<AuthState> _authSubscription;
 
   @override
   void initState() {
     super.initState();
     _isLogin = widget.isLogin;
+    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen(
+      _handleAuthStateChange,
+    );
   }
 
   @override
   void dispose() {
+    unawaited(_authSubscription.cancel());
     _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -85,10 +95,109 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
+  void _handleAuthStateChange(AuthState authState) {
+    if (!_googleAuthPending || authState.event != AuthChangeEvent.signedIn) {
+      return;
+    }
+
+    _googleAuthPending = false;
+    final userId = authState.session?.user.id;
+    if (userId != null) {
+      unawaited(_completeGoogleSignIn(userId));
+    }
+  }
+
+  Future<void> _completeGoogleSignIn(String userId) async {
+    try {
+      await _navigateAfterAuthentication(
+        userId,
+        onboardingData: widget.onboardingData,
+      );
+    } on AuthException catch (e) {
+      _showError(e.message);
+    } catch (e) {
+      _showError('Error: $e');
+    }
+  }
+
+  Future<void> _navigateAfterAuthentication(
+    String userId, {
+    Map<String, dynamic>? onboardingData,
+  }) async {
+    final profile = await Supabase.instance.client
+        .from('user_profiles')
+        .select('id')
+        .eq('id', userId)
+        .maybeSingle()
+        .timeout(const Duration(seconds: 10));
+
+    if (profile == null && onboardingData != null) {
+      await _saveOnboardingProfile(userId, onboardingData);
+    }
+
+    if (!mounted) return;
+
+    final destination = profile == null && onboardingData == null
+        ? const OnboardingScreen()
+        : const MainWrapper();
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => destination),
+    );
+  }
+
+  Future<void> _saveOnboardingProfile(
+    String userId,
+    Map<String, dynamic> onboardingData,
+  ) {
+    return Supabase.instance.client
+        .from('user_profiles')
+        .insert({
+          'id': userId,
+          'explorer_type': onboardingData['explorer_type'] ?? '',
+          'favorite_places': onboardingData['favorite_places'] ?? [],
+          'frequency': onboardingData['frequency'] ?? '',
+          'group_preference': onboardingData['group_preference'] ?? '',
+          'motivation': onboardingData['motivation'] ?? '',
+        })
+        .timeout(const Duration(seconds: 10));
+  }
+
+  Future<void> _signInWithGoogle() async {
+    if (_isLoading) return;
+    setState(() {
+      _isLoading = true;
+      _googleAuthPending = true;
+    });
+
+    try {
+      final launched = await Supabase.instance.client.auth
+          .signInWithOAuth(
+            OAuthProvider.google,
+            redirectTo: _googleAuthRedirectUri,
+          )
+          .timeout(const Duration(seconds: 30));
+
+      if (!launched) {
+        _googleAuthPending = false;
+        _showError('No se pudo abrir el inicio de sesión de Google.');
+      }
+    } on AuthException catch (e) {
+      _googleAuthPending = false;
+      _showError(e.message);
+    } catch (e) {
+      _googleAuthPending = false;
+      _showError('Error: $e');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   Future<void> _authenticate() async {
     if (!_validateInputs()) return;
 
     if (_isLoading) return;
+    _googleAuthPending = false;
     setState(() => _isLoading = true);
 
     try {
@@ -102,29 +211,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
         final userId = response.session?.user.id;
         if (userId != null) {
-          // Check if they have a profile
-          final profile = await Supabase.instance.client
-              .from('user_profiles')
-              .select()
-              .eq('id', userId)
-              .maybeSingle()
-              .timeout(const Duration(seconds: 10));
-
-          if (!mounted) return;
-
-          if (profile == null) {
-            // No profile yet, go to onboarding
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const OnboardingScreen()),
-            );
-          } else {
-            // Already has profile, go to main screen
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const MainWrapper()),
-            );
-          }
+          await _navigateAfterAuthentication(userId);
         }
       } else {
         // Sign Up Mode
@@ -153,17 +240,7 @@ class _AuthScreenState extends State<AuthScreen> {
         // If session exists, we are logged in, save profile if we have onboarding data
         if (userId != null && widget.onboardingData != null) {
           try {
-            await Supabase.instance.client
-                .from('user_profiles')
-                .insert({
-                  'id': userId,
-                  'explorer_type': widget.onboardingData!['explorer_type'] ?? '',
-                  'favorite_places': widget.onboardingData!['favorite_places'] ?? [],
-                  'frequency': widget.onboardingData!['frequency'] ?? '',
-                  'group_preference': widget.onboardingData!['group_preference'] ?? '',
-                  'motivation': widget.onboardingData!['motivation'] ?? '',
-                })
-                .timeout(const Duration(seconds: 10));
+            await _saveOnboardingProfile(userId, widget.onboardingData!);
           } catch (profileError) {
             debugPrint('Error inserting profile: $profileError');
             // We ignore it here so we don't block the user if it is just a DB permission error,
@@ -394,10 +471,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
               // Google Button S7
               InkWell(
-                onTap: () {
-                  _showMessage('Google Auth se iniciará en tu navegador.');
-                  // We could trigger Supabase Google auth, but standard placeholder toast is fine.
-                },
+                onTap: _isLoading ? null : _signInWithGoogle,
                 borderRadius: BorderRadius.circular(30),
                 child: Container(
                   height: 52,
