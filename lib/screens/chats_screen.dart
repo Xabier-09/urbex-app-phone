@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import 'user_search_screen.dart';
 
 class ChatsScreen extends StatelessWidget {
   const ChatsScreen({super.key});
@@ -29,7 +30,13 @@ class ChatsScreen extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Icons.search_rounded, size: 20),
-              onPressed: () {},
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const UserSearchScreen(),
+                  ),
+                );
+              },
             ),
           ],
           bottom: PreferredSize(
