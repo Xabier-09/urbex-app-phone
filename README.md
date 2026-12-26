@@ -23,7 +23,7 @@ flutter run --dart-define=SUPABASE_URL=YOUR_SUPABASE_URL --dart-define=SUPABASE_
 
 ## Supabase
 
-El seguimiento requiere que [`20261225233000_social_following.sql`](supabase/migrations/20261225233000_social_following.sql) esté aplicado en el mismo proyecto Supabase configurado con `SUPABASE_URL`. GitHub Actions compila la app, pero no ejecuta migraciones. Si todavía no la has aplicado, ejecútala desde el SQL Editor del panel de Supabase.
+El seguimiento requiere que [`20261225233000_social_following.sql`](supabase/migrations/20261225233000_social_following.sql) y [`20261226114850_grant_follow_select_for_upsert.sql`](supabase/migrations/20261226114850_grant_follow_select_for_upsert.sql) estén aplicadas en el mismo proyecto configurado con `SUPABASE_URL`. La segunda concede el privilegio necesario para el `upsert`; la tabla mantiene RLS activa y no tiene política de lectura. GitHub Actions compila la app, pero no ejecuta migraciones.
 
 ## Comprobaciones
 
