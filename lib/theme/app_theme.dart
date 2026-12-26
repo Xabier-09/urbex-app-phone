@@ -128,10 +128,6 @@ class AppTheme {
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: _LiquidPageTransitionsBuilder(),
-          TargetPlatform.iOS: _LiquidPageTransitionsBuilder(),
-          TargetPlatform.linux: _LiquidPageTransitionsBuilder(),
-          TargetPlatform.macOS: _LiquidPageTransitionsBuilder(),
-          TargetPlatform.windows: _LiquidPageTransitionsBuilder(),
         },
       ),
     );

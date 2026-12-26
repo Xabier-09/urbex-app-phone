@@ -1,17 +1,35 @@
-# urbex_app_android
+# Urbex App Android
 
-A new Flutter project.
+Aplicación Flutter desarrollada exclusivamente para Android. El código de la app está en `lib/`, la configuración nativa en `android/` y las migraciones de Supabase en `supabase/`.
 
-## Getting Started
+## Requisitos
 
-This project is a starting point for a Flutter application.
+- Flutter stable
+- Android SDK y un dispositivo o emulador Android
 
-A few resources to get you started if this is your first Flutter project:
+## Desarrollo
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Instala las dependencias:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```powershell
+flutter pub get
+```
+
+Ejecuta la app indicando la configuración de Supabase:
+
+```powershell
+flutter run --dart-define=SUPABASE_URL=YOUR_SUPABASE_URL --dart-define=SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+```
+
+## Supabase
+
+El seguimiento requiere que [`20261225233000_social_following.sql`](supabase/migrations/20261225233000_social_following.sql) esté aplicado en el mismo proyecto Supabase configurado con `SUPABASE_URL`. GitHub Actions compila la app, pero no ejecuta migraciones. Si todavía no la has aplicado, ejecútala desde el SQL Editor del panel de Supabase.
+
+## Comprobaciones
+
+```powershell
+flutter analyze
+flutter test
+```
+
+Para publicar una nueva versión de Android, consulta [RELEASES.md](RELEASES.md).
