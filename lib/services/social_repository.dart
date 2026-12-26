@@ -54,19 +54,10 @@ class SocialRepository {
       );
     }
 
-    final follows = client.from('user_follows');
-    if (follow) {
-      await follows.upsert(
-        {'follower_id': currentUserId, 'following_id': userId},
-        onConflict: 'follower_id,following_id',
-        ignoreDuplicates: true,
-      );
-    } else {
-      await follows
-          .delete()
-          .eq('follower_id', currentUserId)
-          .eq('following_id', userId);
-    }
+    await client.rpc(
+      'set_user_follow',
+      params: {'target_user_id': userId, 'should_follow': follow},
+    );
   }
 
   List<SocialUser> _parseRows(Object? response) {
