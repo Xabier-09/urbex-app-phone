@@ -19,7 +19,10 @@ Future<void> _initializeSupabase() async {
     return;
   }
 
-  await Supabase.initialize(url: _supabaseUrl, anonKey: _supabaseKey);
+  await Supabase.initialize(
+    url: _supabaseUrl,
+    publishableKey: _supabaseKey,
+  );
 }
 
 void main() async {
