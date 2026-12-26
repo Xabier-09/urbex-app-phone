@@ -12,7 +12,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # Android uses build-name as versionName and build-number as versionCode.
 # Read more about Android versioning at https://developer.android.com/studio/publish/versioning
 # Follow SemVer for releases: MAJOR.MINOR.PATCH+BUILD.
-version: 1.1.1+19
+version: 1.1.2+20
 environment:
   sdk: ">=3.10.0 <4.0.0"
   flutter: ">=3.10.0"
